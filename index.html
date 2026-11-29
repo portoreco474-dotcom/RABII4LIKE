@@ -762,16 +762,33 @@ $('tcountries').addEventListener('change',()=>{const select=$('tcountries'),sele
 function normalizeTaskDigits(value){return String(value).replace(/[٠-٩]/g,ch=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(ch))).replace(/[۰-۹]/g,ch=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(ch)));}
 function updateTaskCostPreview(){const countText=normalizeTaskDigits($('tmax').value.trim()),points=Number($('tpoints').value);try{if(!/^\d+$/.test(countText)||!Number.isSafeInteger(points)||points<1){$('taskCostPreview').textContent='اكتب عدد التفاعلات وحدد نقاط كل تفاعل لحساب التكلفة.';return}const total=BigInt(countText)*BigInt(points);$('taskCostPreview').textContent='التكلفة الإجمالية: '+total.toString()+' نقطة · رصيدك: '+(wallet?.is_unlimited?'غير محدود':String(wallet?.balance??0))+' نقطة. سيتم قبول العدد حسب رصيدك.'}catch{$('taskCostPreview').textContent='راجع عدد التفاعلات المدخل.'}}
 $('tmax').addEventListener('input',updateTaskCostPreview);$('tpoints').addEventListener('input',updateTaskCostPreview);
-$('createTask').onclick=async()=>{try{
- const url=$('turl').value.trim(),place=$('tplace').value,selectedCountries=Array.from($('tcountries').selectedOptions).map(o=>o.value),allCountries=Array.from($('tcountries').options).map(o=>o.value).filter(v=>v!=='ALL'),countries=selectedCountries.includes('ALL')?allCountries:selectedCountries,points=Number($('tpoints').value),countText=normalizeTaskDigits($('tmax').value.trim()),platform=$('tplatform').value,action=$('taction').value;
+function normalizeTaskUrl(value,platform){
+ try{
+  const u=new URL(String(value).trim());
+  u.hash='';
+  if(platform==='Facebook Page'||platform==='Facebook'){
+   u.hostname=u.hostname.toLowerCase().replace(/^(www|m|web)\\./,'');
+   for(const key of [...u.searchParams.keys()])if(/^(mibextid|ref|refsrc|__tn__|locale|paipv)$/i.test(key))u.searchParams.delete(key);
+  }
+  if(u.pathname.length>1)u.pathname=u.pathname.replace(/\\/+$/,'');
+  return u.href;
+ }catch{return String(value).trim()}
+}
+$('createTask').onclick=async()=>{
+ const button=$('createTask');if(button.disabled)return;button.disabled=true;
+ try{
+ const url=normalizeTaskUrl($('turl').value,$('tplatform').value),place=$('tplace').value,selectedCountries=Array.from($('tcountries').selectedOptions).map(o=>o.value),allCountries=Array.from($('tcountries').options).map(o=>o.value).filter(v=>v!=='ALL'),countries=selectedCountries.includes('ALL')?allCountries:selectedCountries,points=Number($('tpoints').value),countText=normalizeTaskDigits($('tmax').value.trim()),platform=$('tplatform').value,action=$('taction').value;
  const maxCount=9223372036854775807n; if(!/^\d+$/.test(countText))throw new Error('اكتب عدد التفاعلات بأرقام صحيحة فقط.'); const count=BigInt(countText); if(count<=0n||count>maxCount)throw new Error('عدد التفاعلات غير صالح.'); if(!Number.isSafeInteger(points)||points<1)throw new Error('نقاط كل تفاعل يجب أن تكون نقطة واحدة على الأقل.'); const totalCost=BigInt(points)*count; if(totalCost>maxCount)throw new Error('التكلفة الإجمالية تتجاوز الحد التقني المسموح.'); if(!wallet.is_unlimited&&totalCost>BigInt(String(wallet.balance)))throw new Error('رصيدك غير كافٍ. التكلفة المطلوبة: '+totalCost.toString()+' نقطة.');
  if(!/^https?:\/\//i.test(url))throw new Error('أدخل رابطاً صحيحاً يبدأ بـ https://');
  if(points<1)throw new Error('يجب أن تكون نقطة واحدة على الأقل لكل تفاعل');
  if(!countries.length)throw new Error('اختر دولة واحدة على الأقل');
+ const {data:existingTasks,error:existingError}=await db.from('tasks').select('id,target_url').eq('creator_id',user.id).eq('platform',platform).eq('action_type',action).eq('status','open').limit(200);
+ if(existingError)throw existingError;
+ if((existingTasks||[]).some(t=>normalizeTaskUrl(t.target_url,platform)===url))throw new Error('هذا الرابط موجود بالفعل ضمن مهامك المفتوحة بنفس نوع المهمة. لن نكرر نشره.');
  const title=platform+' - '+action;
  await rpc('create_task',{p_title:title,p_description:'[مكان التفاعل: '+place+']\n'+$('tdesc').value,p_platform:platform,p_action_type:action,p_target_url:url,p_points_per_completion:points,p_max_completions:count.toString(),p_target_countries:countries});
  note('newtaskmsg','تم حفظ طلب التفاعل وحجز النقاط بنجاح.','success');$('turl').value='';$('tdesc').value='';await load();
-}catch(e){note('newtaskmsg',e.message,'error')}};
+}catch(e){note('newtaskmsg',e.message,'error')}finally{button.disabled=false}};
 function renderMyPurchases(){ $('myPurchases').innerHTML=purchaseRequests.map(x=>'<article class="item">'+esc(x.payment_method)+' · '+money(x.points)+' نقطة · '+esc(x.transfer_reference)+' · '+(x.status==='pending'?'قيد المراجعة':x.status==='approved'?'تمت الموافقة':'مرفوض')+'</article>').join('')||'<div class="empty">لا توجد طلبات سابقة.</div>'; }
 function renderPublicArticles(){ $('publicArticleList').innerHTML=siteArticles.map(a=>'<article class="item"><h3>'+esc(a.title)+'</h3><p>'+esc(a.excerpt)+'</p><details><summary>قراءة المقال</summary><p style="white-space:pre-wrap">'+esc(a.body)+'</p></details></article>').join('')||'<div class="empty">لا توجد مقالات منشورة حالياً.</div>'; }
 function updatePurchasePrice(){const points=Number($('purchasePoints').value)||0;$('purchasePrice').textContent=(points*50/4000).toFixed(2)+' درهم مغربي';}
