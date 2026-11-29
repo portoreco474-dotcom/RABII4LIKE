@@ -841,4 +841,26 @@ db.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){reco
 db.from('site_articles').select('title,slug,excerpt,body,created_at').eq('published',true).order('created_at',{ascending:false}).limit(50).then(({data,error})=>{if(!error){siteArticles=data||[];renderPublicArticles();}});
 if(new URLSearchParams(location.search).get('signup')==='1'){ $('authTitle').textContent='إنشاء حساب جديد'; $('authIntro').textContent='أنشئ حسابك في VYBORA باستعمال بريدك الإلكتروني وكلمة مرور، ثم أكد بريدك إذا طُلب منك ذلك.'; $('signup').classList.remove('secondary'); $('login').classList.add('secondary'); }
 refreshIcons();start();
+</script><script>
+(function(){
+ document.addEventListener('click',function(event){
+  var button=event.target.closest('[data-submit-post-comment],[data-submit-media-comment]');
+  if(!button)return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  if(button.dataset.sending==='1')return;
+  button.dataset.sending='1';
+  var label=button.textContent;
+  button.disabled=true;
+  button.textContent='جارٍ الإرسال…';
+  var fn=button.hasAttribute('data-submit-post-comment')?window.submitPostComment:window.submitMediaComment;
+  var id=button.getAttribute('data-submit-post-comment')||button.getAttribute('data-submit-media-comment');
+  if(typeof fn!=='function'){
+   alert('تعذر تشغيل نظام التعليقات. أعد تحميل الصفحة بالكامل.');
+   button.disabled=false;button.dataset.sending='0';button.textContent=label;return;
+  }
+  Promise.resolve(fn(id)).catch(function(error){alert('تعذر إرسال التعليق: '+(error&&error.message||error));})
+   .finally(function(){button.disabled=false;button.dataset.sending='0';button.textContent=label;});
+ },true);
+})();
 </script></body></html>
