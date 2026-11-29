@@ -888,10 +888,10 @@ function normalizeTaskUrl(value,platform){
   const u=new URL(String(value).trim());
   u.hash='';
   if(platform==='Facebook Page'||platform==='Facebook'){
-   u.hostname=u.hostname.toLowerCase().replace(/^(www|m|web)\\./,'');
+   u.hostname=u.hostname.toLowerCase().replace(/^(www|m|web)\./,'');
    for(const key of [...u.searchParams.keys()])if(/^(mibextid|ref|refsrc|__tn__|locale|paipv)$/i.test(key))u.searchParams.delete(key);
   }
-  if(u.pathname.length>1)u.pathname=u.pathname.replace(/\\/+$/,'');
+  if(u.pathname.length>1)u.pathname=u.pathname.replace(/\/+$/,'');
   return u.href;
  }catch{return String(value).trim()}
 }
