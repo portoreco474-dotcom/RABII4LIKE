@@ -571,7 +571,7 @@ async function load(){
  $('balance').textContent=money(wallet.balance);$('settingsBalance').textContent=money(wallet.balance);$('walletPageBalance').textContent=money(wallet.balance);$('walletmode').textContent=isAdmin()?'محفظة المدير — تُضاف 5,000,000 نقطة تلقائياً كل يوم':'رصيدك الحالي';
  $('role').textContent=profile.role;
  const adminMode=String(profile.role||'').trim().toLowerCase()==='admin';
- const availableTasks=tasks.filter(x=>x.status==='open'&&x.creator_id!==user.id&&(adminMode||!profile.country||!Array.isArray(x.target_countries)||x.target_countries.length===0||x.target_countries.includes(profile.country)));
+ const availableTasks=dedupeFacebookPageLikes(tasks.filter(x=>x.status==='open'&&x.creator_id!==user.id&&(adminMode||!profile.country||!Array.isArray(x.target_countries)||x.target_countries.length===0||x.target_countries.includes(profile.country))));
  $('taskcount').textContent=availableTasks.length;
  $('donecount').textContent=subs.filter(x=>x.worker_id===user.id&&x.status==='approved').length;
  $('admintab').classList.toggle('hidden',!adminMode); $('adminMenuCard').classList.toggle('hidden',!adminMode); $('adminMenuCard').style.display=adminMode?'flex':'none'; $('adminAccessBanner').style.display=adminMode?'block':'none'; $('adminQuick').classList.toggle('hidden',!adminMode); document.querySelector('#tabs [data-tab="newtask"]').classList.remove('hidden'); document.querySelector('#tabs [data-tab="submissions"]').classList.remove('hidden');
@@ -595,8 +595,10 @@ document.addEventListener('visibilitychange',()=>{
  note('taskMediaMsg','رجعت من المنصة الخارجية. لم تُضف أي نقاط بمجرد فتح الرابط؛ أرسل إثبات الإنجاز ليبدأ التحقق.','notice');
  load().catch(e=>note('taskMediaMsg','تعذر تحديث حالة المهمة: '+e.message,'error')).finally(()=>{externalReturnRefresh=false;});
 });
+function isFacebookPageLike(t){return t.platform==='Facebook Page'&&['إعجاب','إعجاب بالصفحة'].includes(String(t.action_type||'').trim());}
+function dedupeFacebookPageLikes(items){const seen=new Set();return items.filter(t=>{if(!isFacebookPageLike(t))return true;const key=normalizeTaskUrl(t.target_url,t.platform);if(seen.has(key))return false;seen.add(key);return true;});}
 function renderTasks(){
- const list=tasks.filter(t=>t.status==='open'&&t.creator_id!==user.id&&(isAdmin()||!profile?.country||!Array.isArray(t.target_countries)||t.target_countries.length===0||t.target_countries.includes(profile.country)));
+ const list=dedupeFacebookPageLikes(tasks.filter(t=>t.status==='open'&&t.creator_id!==user.id&&(isAdmin()||!profile?.country||!Array.isArray(t.target_countries)||t.target_countries.length===0||t.target_countries.includes(profile.country))));
  $('tasklist').innerHTML=list.length?list.map(t=>{const total=BigInt(String(t.points_per_completion||0))*BigInt(String(t.max_completions||0));const ownSubmission=subs.find(x=>x.task_id===t.id&&x.worker_id===user.id);const verification=ownSubmission?.status==='pending'?'<span class="pill">جارٍ التحقق</span>':ownSubmission?.status==='approved'?'<span class="pill">تم اعتماد الإنجاز</span>':ownSubmission?.status==='rejected'?'<span class="pill">الإثبات مرفوض — يمكنك الإرسال مجدداً</span>':'';return `<article class="item task-card"><h3><i data-lucide="target"></i> ${esc(t.title)}</h3><div class="task-meta"><span class="pill">${esc(t.platform)}</span><span class="pill">${esc(t.action_type)}</span><span class="pill">${esc(taskPlace(t))}</span>${verification}</div><div class="task-details"><div><b>التفاعل المطلوب</b><strong>${esc(t.action_type)}</strong></div><div><b>عدد التفاعلات المطلوبة</b><strong>${money(t.max_completions)}</strong></div><div><b>نقاط كل تفاعل</b><strong>${money(t.points_per_completion)} نقطة</strong></div><div><b>إجمالي النقاط المحجوزة</b><strong>${money(total.toString())} نقطة</strong></div></div><div class="muted task-countries"><b>الدول المستهدفة:</b> ${esc(taskCountriesLabel(t))}</div>${taskDescription(t)?`<p>${esc(taskDescription(t))}</p>`:''}<a class="open-native" href="${esc(t.target_url)}" target="_blank" rel="noopener noreferrer" onclick="window.openExternalTask(event,'${t.id}')"><i data-lucide="external-link"></i> مشاهدة المنشور الأصلي على ${esc(t.platform)}</a><div class="actions"><button ${ownSubmission&&(ownSubmission.status==='pending'||ownSubmission.status==='approved')?'disabled':''} onclick="window.submitTask('${t.id}')"><i data-lucide="image-up"></i> رفع Screenshot وإرسال الإثبات</button></div></article>`}).join(''):'<div class="empty">لا توجد مهام متاحة حالياً.</div>';
  renderMyTasks();
 }
@@ -911,9 +913,10 @@ $('createTask').onclick=async()=>{
  if(!/^https?:\/\//i.test(url))throw new Error('أدخل رابطاً صحيحاً يبدأ بـ https://');
  if(points<1)throw new Error('يجب أن تكون نقطة واحدة على الأقل لكل تفاعل');
  if(!countries.length)throw new Error('اختر دولة واحدة على الأقل');
- const {data:existingTasks,error:existingError}=await db.from('tasks').select('id,target_url').eq('creator_id',user.id).eq('platform',platform).eq('action_type',action).eq('status','open').limit(200);
+ const isPageLike=platform==='Facebook Page'&&['إعجاب','إعجاب بالصفحة'].includes(action);
+ const {data:existingTasks,error:existingError}=await db.from('tasks').select('id,target_url,action_type').eq('platform',platform).in('status',['open','paused']).limit(1000);
  if(existingError)throw existingError;
- if((existingTasks||[]).some(t=>normalizeTaskUrl(t.target_url,platform)===url))throw new Error('هذا الرابط موجود بالفعل ضمن مهامك المفتوحة بنفس نوع المهمة. لن نكرر نشره.');
+ if((existingTasks||[]).some(t=>(isPageLike?['إعجاب','إعجاب بالصفحة'].includes(String(t.action_type||'').trim()):t.action_type===action)&&normalizeTaskUrl(t.target_url,platform)===url))throw new Error(isPageLike?'هذا رابط صفحة فيسبوك موجود بالفعل لدى أحد المستخدمين أو المدير. لا يمكن تكراره.':'هذا الرابط موجود بالفعل ضمن المهام النشطة بنفس نوع المهمة. لن نكرر نشره.');
  const title=platform+' - '+action;
  await rpc('create_task',{p_title:title,p_description:'[مكان التفاعل: '+place+']\n'+$('tdesc').value,p_platform:platform,p_action_type:action,p_target_url:url,p_points_per_completion:points,p_max_completions:count.toString(),p_target_countries:countries});
  note('newtaskmsg','تم حفظ طلب التفاعل وحجز النقاط بنجاح.','success');$('turl').value='';$('tdesc').value='';await load();
