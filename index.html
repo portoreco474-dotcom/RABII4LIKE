@@ -424,6 +424,7 @@ input:focus,textarea:focus,select:focus{border-color:#f4cf69;box-shadow:0 0 0 3p
   <button class="section-card" data-tab="dailyreward"><i data-lucide="gift"></i><span>الهدية اليومية</span><small>احصل على نقاطك اليومية</small></button>
   <button class="section-card" data-tab="wallet"><i data-lucide="wallet"></i><span>المحفظة</span><small>الرصيد وسجل العمليات</small></button>
   <button class="section-card" data-tab="settings"><i data-lucide="settings"></i><span>الإعدادات</span><small>إعدادات الحساب والخروج</small></button>
+  <button class="section-card" data-tab="contact"><i data-lucide="headset"></i><span>تواصل معنا</span><small>واتساب المدير والإبلاغ عن مشكلة</small></button>
  </div>
 </section>
 <div class="pagebar hidden" id="pagebar"><div><div class="muted">VYBORA / الصفحات</div><h2 id="pageTitle">الرئيسية</h2></div><div class="actions"><button type="button" class="good hidden" id="adminPageBtn">♛ لوحة المدير</button><button type="button" class="secondary" id="backPageBtn">← رجوع</button><button type="button" class="secondary" id="homePageBtn">⌂ الرئيسية</button></div></div>
@@ -462,6 +463,32 @@ input:focus,textarea:focus,select:focus{border-color:#f4cf69;box-shadow:0 0 0 3p
 </section>
 <div id="walletCompat" class="hidden" aria-hidden="true"><strong id="settingsBalance">0</strong><div id="transactions"></div></div>
 <section id="settings" class="panel tabpane hidden"><h2><i data-lucide="settings"></i> إعدادات الحساب</h2><div><label>اسم العرض الذي سيظهر بجانب تعليقاتك</label><input id="displayName" maxlength="40" placeholder="اكتب اسمك داخل المجتمع"></div><div><label>اللغة</label><select id="language"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select></div><div class="actions"><button id="saveSettings"><i data-lucide="save"></i> حفظ الإعدادات</button><button id="logout" class="danger" type="button"><i data-lucide="log-out"></i> تسجيل الخروج</button></div><div id="settingsmsg"></div></section>
+<section id="contact" class="panel tabpane hidden">
+ <h2><i data-lucide="headset"></i> تواصل معنا</h2>
+ <p class="muted">اختر الطريقة المناسبة للتواصل مع إدارة RABII4LIKE.</p>
+ <div class="two">
+  <article class="item">
+   <h3><i data-lucide="message-circle" style="color:#43d6a0"></i> اتصل بنا عبر واتساب</h3>
+   <p class="muted">تواصل مباشرة مع المدير عبر واتساب للاستفسارات والمساعدة.</p>
+   <a id="managerWhatsAppLink" class="button-link" href="#" target="_blank" rel="noopener noreferrer" style="display:inline-flex;padding:11px 16px;border-radius:12px;background:#174c49;color:#c7fff0;text-decoration:none;font-weight:800">فتح محادثة واتساب</a>
+   <div id="whatsAppSetupMsg" class="muted" style="margin-top:9px">سيتم تفعيل رقم المدير بعد إضافته.</div>
+  </article>
+  <article class="item">
+   <h3><i data-lucide="alert-circle" style="color:#ff6b85"></i> الإبلاغ عن مشكلة</h3>
+   <p class="muted">أرسل بلاغاً إلى المدير، وسيظهر مباشرة في لوحة تحكمه.</p>
+   <form id="userReportForm">
+    <label for="reportCategory">نوع البلاغ</label>
+    <select id="reportCategory" required>
+     <option value="مشكلة تقنية">مشكلة تقنية</option><option value="مشكلة في النقاط والمحفظة">مشكلة في النقاط والمحفظة</option><option value="مشكلة في المهام">مشكلة في المهام</option><option value="بلاغ عن مستخدم">بلاغ عن مستخدم</option><option value="اقتراح أو طلب">اقتراح أو طلب</option><option value="أخرى">أخرى</option>
+    </select>
+    <label for="reportSubject">عنوان البلاغ</label><input id="reportSubject" maxlength="160" required placeholder="اكتب عنواناً مختصراً للمشكلة">
+    <label for="reportMessage">اشرح المشكلة</label><textarea id="reportMessage" maxlength="3000" minlength="10" required placeholder="اكتب تفاصيل المشكلة بوضوح (10 أحرف على الأقل)"></textarea>
+    <div class="actions"><button id="sendUserReport" type="submit"><i data-lucide="send"></i> إرسال البلاغ</button></div>
+    <div id="userReportMsg"></div>
+   </form>
+  </article>
+ </div>
+</section>
 <section id="admin" class="panel tabpane hidden"><h2><i data-lucide="crown"></i> لوحة المدير</h2><div class="grid"><div class="stat">المستخدمون<b id="susers">0</b></div><div class="stat">المهام<b id="stasks">0</b></div><div class="stat">طلبات التحقق<b id="ssubs">0</b></div><div class="stat">المنشورات<b id="sposts">0</b></div><div class="stat">منشورات الصور والفيديو<b id="smediaPosts">0</b></div><div class="stat">التفاعلات<b id="smediaActions">0</b></div><div class="stat">المشاهدات<b id="smediaViews">0</b></div></div>
 <h3><i data-lucide="send"></i> إرسال النقاط</h3><div class="two"><div><label>بريد المستلم</label><input id="recipient" type="email"></div><div><label>عدد النقاط</label><input id="sendpoints" type="number" min="1"></div></div><label>الوصف</label><input id="senddesc" placeholder="هدية من الإدارة"><div class="actions"><button id="sendpointsbtn"><i data-lucide="send"></i> إرسال النقاط</button></div><div id="adminmsg"></div>
 <h3><i data-lucide="sliders-horizontal"></i> تعديل رصيد المستخدم</h3>
@@ -486,6 +513,9 @@ input:focus,textarea:focus,select:focus{border-color:#f4cf69;box-shadow:0 0 0 3p
 <h3>سجل معاملات النقاط للمنصة</h3><div id="adminLedger"></div>
 <h3>جميع الإنجازات وتواريخها</h3><div id="allcompleted"></div>
 <h3>مراجعة طلبات الإنجاز المعلّقة</h3><div id="adminsubs"></div>
+<h3><i data-lucide="alert-circle"></i> البلاغات المستلمة من المستخدمين</h3>
+<p class="muted">راجع البلاغ، حدّث حالته، واكتب ردّ المدير ليظهر لصاحب البلاغ.</p>
+<div id="adminReports"><div class="empty">جارٍ تحميل البلاغات...</div></div>
 
 
 <h3>مراجعة طلبات شراء النقاط</h3><div id="adminPurchases"></div><h3>إضافة مقال للموقع</h3><div class="two"><div><label>عنوان المقال</label><input id="articleTitle" maxlength="160"></div><div><label>الرابط المختصر</label><input id="articleSlug" maxlength="180"></div></div><label>ملخص المقال</label><textarea id="articleExcerpt" maxlength="300"></textarea><label>نص المقال (100 حرف على الأقل)</label><textarea id="articleBody" rows="7"></textarea><label><input id="articlePublished" type="checkbox" style="width:auto"> نشر المقال</label><button id="saveArticle">حفظ المقال</button><div id="articleMsg"></div><div id="adminArticles"></div><h3><i data-lucide="messages-square"></i> إدارة المنشورات</h3><p class="muted">إضافة منشور وحذف أي منشور من المنصة.</p><div id="adminposts"></div></section>
@@ -497,6 +527,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL='https://hhrqfhffainiboncsekp.supabase.co';
 const SUPABASE_KEY='sb_publishable_AEq00cksyGY19Vl4E9SnIQ_tiwXiCm3';
 const db=createClient(SUPABASE_URL,SUPABASE_KEY);
+const MANAGER_WHATSAPP = ''; // يضاف رقم المدير الدولي بدون + أو مسافات بعد تأكيده.
 let user=null,profile=null,wallet=null,tasks=[],subs=[],posts=[],postInteractions=[],mediaPosts=[],mediaInteractions=[],mediaViews=[],mediaPostCount=0,mediaActionCount=0,mediaViewCount=0,tx=[],purchaseRequests=[],siteArticles=[];
 const $=id=>document.getElementById(id);
 function isAdmin(){return String(profile?.role||'').trim().toLowerCase()==='admin';}
@@ -693,7 +724,44 @@ async function renderAdminProofs(pending,people){
  $('adminsubs').innerHTML=cards.join('')+(waiting.length?'<div class="notice">'+waiting.length+' إثباتات ستصبح متاحة للمراجعة بعد اكتمال خمس دقائق من إرسالها.</div>':'')||'<div class="empty">لا توجد إثباتات معلّقة.</div>';
  if(waiting.length){const delay=Math.max(1000,300000-(now-Math.min(...waiting.map(s=>new Date(s.created_at).getTime())))+500);setTimeout(()=>{if(user&&isAdmin())load().catch(()=>{})},delay);}
 }
-async function loadAdmin(){ if(!isAdmin()){ $('admin').classList.add('hidden'); $('admintab').classList.add('hidden'); return; } const [u,t,s,p,profiles,wallets,transactions,purchases,articles,mpc,mic,mvc]= (await Promise.allSettled([
+function renderAdminReports(rows){
+ const statusLabel={new:'جديد',in_progress:'قيد المعالجة',resolved:'تم الحل',closed:'مغلق'};
+ $('adminReports').innerHTML=rows.length?rows.map(r=>'<article class="item"><div class="row"><b>'+esc(r.subject)+'</b><span class="pill">'+esc(statusLabel[r.status]||r.status)+'</span></div><div class="muted">المستخدم: '+esc(r.user_id)+' · '+esc(r.category)+' · '+date(r.created_at)+'</div><p style="white-space:pre-wrap">'+esc(r.message)+'</p><label>حالة البلاغ</label><select id="reportStatus-'+r.id+'"><option value="new" '+(r.status==='new'?'selected':'')+'>جديد</option><option value="in_progress" '+(r.status==='in_progress'?'selected':'')+'>قيد المعالجة</option><option value="resolved" '+(r.status==='resolved'?'selected':'')+'>تم الحل</option><option value="closed" '+(r.status==='closed'?'selected':'')+'>مغلق</option></select><label>رد المدير</label><textarea id="reportReply-'+r.id+'" maxlength="3000" placeholder="اكتب ردك لصاحب البلاغ">'+esc(r.admin_reply||'')+'</textarea><div class="actions"><button onclick="window.updateReport(\''+r.id+'\')">حفظ التحديث والرد</button></div></article>').join(''):'<div class="empty">لا توجد بلاغات مستلمة حالياً.</div>';
+}
+window.updateReport=async id=>{
+ if(!isAdmin())return;
+ const status=$('reportStatus-'+id)?.value,reply=$('reportReply-'+id)?.value.trim()||'';
+ try{
+  const {error}=await db.from('user_reports').update({status,admin_reply:reply,handled_by:user.id,handled_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',id);
+  if(error)throw error;
+  note('adminmsg','تم حفظ حالة البلاغ ورد المدير.','success');
+  await loadAdmin();
+ }catch(e){note('adminmsg','تعذر تحديث البلاغ: '+e.message,'error')}
+};
+function setupContact(){
+ const link=$('managerWhatsAppLink'),msg=$('whatsAppSetupMsg');
+ if(MANAGER_WHATSAPP){
+  link.href='https://wa.me/'+MANAGER_WHATSAPP;
+  link.style.pointerEvents='auto';link.style.opacity='1';msg.textContent='رقم واتساب المدير: +'+MANAGER_WHATSAPP;
+ }else{
+  link.href='#';link.style.pointerEvents='none';link.style.opacity='.5';
+  msg.textContent='رقم واتساب المدير لم يضف بعد. أرسل الرقم لإكمال التفعيل.';
+ }
+}
+$('userReportForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const button=$('sendUserReport');button.disabled=true;
+ try{
+  const payload={user_id:user.id,category:$('reportCategory').value,subject:$('reportSubject').value.trim(),message:$('reportMessage').value.trim()};
+  const {error}=await db.from('user_reports').insert(payload);
+  if(error)throw error;
+  $('userReportForm').reset();
+  note('userReportMsg','تم إرسال بلاغك بنجاح. سيظهر للمدير في لوحة التحكم.','success');
+ }catch(err){note('userReportMsg','تعذر إرسال البلاغ: '+err.message,'error')}
+ finally{button.disabled=false;refreshIcons()}
+});
+setupContact();
+async function loadAdmin(){ if(!isAdmin()){ $('admin').classList.add('hidden'); $('admintab').classList.add('hidden'); return; } const [u,t,s,p,profiles,wallets,transactions,purchases,articles,mpc,mic,mvc,reports]= (await Promise.allSettled([
   db.from('profiles').select('id',{count:'exact',head:true}),
   db.from('tasks').select('id',{count:'exact',head:true}),
   db.from('task_submissions').select('id',{count:'exact',head:true}),
@@ -705,7 +773,8 @@ async function loadAdmin(){ if(!isAdmin()){ $('admin').classList.add('hidden'); 
   db.from('site_articles').select('*').order('created_at',{ascending:false}).limit(100),
   db.from('media_posts').select('id',{count:'exact',head:true}),
   db.from('media_post_interactions').select('id',{count:'exact',head:true}),
-  db.from('media_post_views').select('post_id',{count:'exact',head:true})
+  db.from('media_post_views').select('post_id',{count:'exact',head:true}),
+  db.from('user_reports').select('*').order('created_at',{ascending:false}).limit(500)
  ])).map(r=>r.status==='fulfilled'?r.value:{data:[],count:0,error:r.reason});
  if(profiles.error)throw profiles.error;
  const people=profiles.data||[], ws=wallets.data||[], ledger=transactions.data||[];if(user&&isAdmin()&&!people.some(x=>x.id===user.id))people.unshift(profile);mediaPostCount=mpc.count||0;mediaActionCount=mic.count||0;mediaViewCount=mvc.count||0;
@@ -742,6 +811,7 @@ async function loadAdmin(){ if(!isAdmin()){ $('admin').classList.add('hidden'); 
  $('engagementStats').innerHTML=bars({'المهام المنشورة':tasks.length,'طلبات الإنجاز':subs.length,'إنجازات مقبولة':approved,'المنشورات النصية':posts.length,'منشورات الصور والفيديو':mediaPostCount,'التفاعلات':mediaActionCount,'المشاهدات الفريدة':mediaViewCount,'عمليات النقاط':ledger.length});
   $('adminPurchases').innerHTML=(purchases.data||[]).filter(x=>x.status==='pending').map(x=>'<article class="item"><b>'+esc(x.payment_method)+' · '+money(x.points)+' نقطة</b><div class="muted">'+esc(x.sender_name)+' · '+esc(x.transfer_reference)+'</div><button onclick="window.reviewPurchase(\''+x.id+'\',true)">اعتماد وإضافة النقاط</button> <button class="danger" onclick="window.reviewPurchase(\''+x.id+'\',false)">رفض</button></article>').join('')||'<div class="empty">لا توجد طلبات شراء معلّقة.</div>';
  $('adminArticles').innerHTML=(articles.data||[]).map(a=>'<article class="item">'+esc(a.title)+' · '+(a.published?'منشور':'مسودة')+'</article>').join('');
+ renderAdminReports(reports.data||[]);
  $('adminUsers').innerHTML=people.length?people.map(person=>{const w=ws.find(x=>x.user_id===person.id);const role=String(person.role||'user');const roleAction='';return '<article class="item"><div class="row"><div><b>'+esc(person.role==='admin'?'المدير':(person.display_name||person.email||person.id))+'</b><div class="muted">'+esc(person.role==='admin'?'حساب المدير':(person.phone||person.email||person.id))+' · '+esc(person.country||'الدولة غير محددة')+' · '+date(person.created_at)+'</div></div><span class="pill">'+(role==='admin'?'مدير':'مستخدم')+'</span><strong>'+(money(w?.balance||0)+' نقطة'+(w?.is_unlimited?' · إرسال غير محدود':''))+'</strong></div><div class="actions">'+roleAction+'</div></article>'}).join(''):'<div class="empty">لا يوجد مستخدمون.</div>';
  $('adminLedger').innerHTML=ledger.length?ledger.slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,100).map(x=>{const person=people.find(p=>p.id===x.user_id);const actor=people.find(p=>p.id===x.performed_by);return '<article class="item"><div class="row"><b>'+esc(person?.role==='admin'?'المدير':(person?.email||x.user_id))+'</b><span class="pill">'+esc(x.transaction_type)+'</span><b style="color:'+(Number(x.amount)>=0?'#43d6a0':'#ff9aae')+'">'+(Number(x.amount)>0?'+':'')+money(x.amount)+'</b></div><div class="muted">'+esc(x.description||'بدون وصف')+' · المنفذ: '+esc(actor?.role==='admin'?'المدير':(actor?.email||'النظام'))+' · '+date(x.created_at)+'</div></article>'}).join(''):'<div class="empty">لا توجد معاملات مسجلة.</div>';
  $('allcompleted').innerHTML=subs.length?subs.slice().sort((a,b)=>new Date(b.reviewed_at||b.created_at)-new Date(a.reviewed_at||a.created_at)).map(s=>{const task=tasks.find(x=>x.id===s.task_id);const person=people.find(x=>x.id===s.worker_id);return '<article class="item"><b>'+esc(task?.title||'مهمة محذوفة')+'</b> <span class="pill">'+esc(s.status)+'</span><div class="muted">المستخدم: '+esc(person?.role==='admin'?'المدير':(person?.role==='admin'?'المدير':(person?.email||s.worker_id)))+' · أُرسل: '+date(s.created_at)+' · تاريخ المراجعة/الاعتماد: '+date(s.reviewed_at)+'</div><p>'+esc(s.proof_text||'لا يوجد وصف للإثبات')+'</p>'+(s.proof_url?'<a target="_blank" rel="noopener" href="'+esc(s.proof_url)+'">فتح إثبات الإنجاز ↗</a>':'')+'</article>'}).join(''):'<div class="empty">لا توجد إنجازات مسجلة.</div>';
@@ -860,7 +930,7 @@ $('adjustPointsBtn').onclick=async()=>{const b=$('adjustPointsBtn');b.disabled=t
  note('adminmsg',mode==='subtract'?'تم خصم النقاط وتسجيل العملية.':'تمت إضافة النقاط وتسجيل العملية.','success');
  $('adjustAmount').value='';$('adjustDescription').value='';await load();
 }catch(e){note('adminmsg',e.message,'error')}finally{b.disabled=false;refreshIcons()}};
-const pageNames={menu:'القائمة الرئيسية',home:'الرئيسية ولوحة التحكم',tasks:'المهام المتاحة',newtask:'نشر طلب تفاعل',publish:'أضف محتواك',submissions:'طلبات التحقق',completed:'مهامي المكتملة',posts:'المنشورات',myposts:'منشوراتي',otherposts:'منشورات الآخرين',wallet:'المحفظة وسجل العمليات',settings:'إعدادات الحساب',dailyreward:'الهدية اليومية',admin:'لوحة المدير والإحصائيات'};
+const pageNames={menu:'القائمة الرئيسية',home:'الرئيسية ولوحة التحكم',tasks:'المهام المتاحة',newtask:'نشر طلب تفاعل',publish:'أضف محتواك',submissions:'طلبات التحقق',completed:'مهامي المكتملة',posts:'المنشورات',myposts:'منشوراتي',otherposts:'منشورات الآخرين',wallet:'المحفظة وسجل العمليات',settings:'إعدادات الحساب',dailyreward:'الهدية اليومية',contact:'تواصل معنا',admin:'لوحة المدير والإحصائيات'};
 let pageTrail=['home'];
 function showPage(page,updateUrl=true){
  if(page==='admin'&&!isAdmin())page='home'; if(page==='purchase')page='home'; if(!pageNames[page])page='home'; if(page==='menu')page='home';
