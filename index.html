@@ -752,7 +752,15 @@ $('userReportForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const button=$('sendUserReport');button.disabled=true;
  try{
-  const payload={user_id:user.id,category:$('reportCategory').value,subject:$('reportSubject').value.trim(),message:$('reportMessage').value.trim()};
+  let {data:{session},error:sessionError}=await db.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!session){
+   const refreshed=await db.auth.refreshSession();
+   if(refreshed.error)throw refreshed.error;
+   session=refreshed.data.session;
+  }
+  if(!session?.user)throw new Error('انتهت جلسة الدخول. سجّل الدخول من جديد ثم أرسل البلاغ.');
+  const payload={user_id:session.user.id,category:$('reportCategory').value,subject:$('reportSubject').value.trim(),message:$('reportMessage').value.trim()};
   const {error}=await db.from('user_reports').insert(payload);
   if(error)throw error;
   $('userReportForm').reset();
