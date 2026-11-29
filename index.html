@@ -613,7 +613,7 @@ async function loadAdmin(){ if(!isAdmin()){ $('admin').classList.add('hidden'); 
   db.from('tasks').select('id',{count:'exact',head:true}),
   db.from('task_submissions').select('id',{count:'exact',head:true}),
   db.from('posts').select('id',{count:'exact',head:true}),
-  db.from('profiles').select('id,email,display_name,phone,role,country,language,created_at').order('created_at',{ascending:false}).limit(1000),
+  db.from('profiles').select('id,email,display_name,role,country,language,created_at').order('created_at',{ascending:false}).limit(1000),
   db.from('wallets').select('user_id,balance,is_unlimited').limit(500),
   db.from('point_transactions').select('user_id,amount,transaction_type,description,performed_by,created_at').order('created_at',{ascending:false}).limit(1000),
   db.from('point_purchase_requests').select('*').order('created_at',{ascending:false}).limit(200),
