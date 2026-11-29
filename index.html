@@ -527,7 +527,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL='https://hhrqfhffainiboncsekp.supabase.co';
 const SUPABASE_KEY='sb_publishable_AEq00cksyGY19Vl4E9SnIQ_tiwXiCm3';
 const db=createClient(SUPABASE_URL,SUPABASE_KEY);
-const MANAGER_WHATSAPP = '212779264577'; // يضاف رقم المدير الدولي بدون + أو مسافات بعد تأكيده.
+const MANAGER_WHATSAPP = '00212779264577';
 let user=null,profile=null,wallet=null,tasks=[],subs=[],posts=[],postInteractions=[],mediaPosts=[],mediaInteractions=[],mediaViews=[],mediaPostCount=0,mediaActionCount=0,mediaViewCount=0,tx=[],purchaseRequests=[],siteArticles=[];
 const $=id=>document.getElementById(id);
 function isAdmin(){return String(profile?.role||'').trim().toLowerCase()==='admin';}
@@ -741,8 +741,8 @@ window.updateReport=async id=>{
 function setupContact(){
  const link=$('managerWhatsAppLink'),msg=$('whatsAppSetupMsg');
  if(MANAGER_WHATSAPP){
-  link.href='https://wa.me/'+MANAGER_WHATSAPP;
-  link.style.pointerEvents='auto';link.style.opacity='1';msg.textContent='رقم واتساب المدير: +'+MANAGER_WHATSAPP;
+  link.href='https://wa.me/'+MANAGER_WHATSAPP.replace(/^00/,'');
+  link.style.pointerEvents='auto';link.style.opacity='1';msg.textContent='رقم واتساب المدير: '+MANAGER_WHATSAPP;
  }else{
   link.href='#';link.style.pointerEvents='none';link.style.opacity='.5';
   msg.textContent='رقم واتساب المدير لم يضف بعد. أرسل الرقم لإكمال التفعيل.';
