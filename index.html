@@ -519,6 +519,10 @@ input:focus,textarea:focus,select:focus{border-color:#f4cf69;box-shadow:0 0 0 3p
 
 
 <h3>مراجعة طلبات شراء النقاط</h3><div id="adminPurchases"></div><h3>إضافة مقال للموقع</h3><div class="two"><div><label>عنوان المقال</label><input id="articleTitle" maxlength="160"></div><div><label>الرابط المختصر</label><input id="articleSlug" maxlength="180"></div></div><label>ملخص المقال</label><textarea id="articleExcerpt" maxlength="300"></textarea><label>نص المقال (100 حرف على الأقل)</label><textarea id="articleBody" rows="7"></textarea><label><input id="articlePublished" type="checkbox" style="width:auto"> نشر المقال</label><button id="saveArticle">حفظ المقال</button><div id="articleMsg"></div><div id="adminArticles"></div><h3><i data-lucide="messages-square"></i> إدارة المنشورات</h3><p class="muted">إضافة منشور وحذف أي منشور من المنصة.</p><div id="adminposts"></div></section>
+<section id="proofreview" class="panel tabpane hidden">
+ <div class="pagebar"><div><h2>مراجعة إثبات المكافأة الفورية</h2><p class="muted">صفحة مستقلة لمراجعة Screenshot قبل تثبيت المكافأة نهائياً.</p></div><div class="actions"><button type="button" class="secondary" onclick="showPage('admin')">العودة إلى لوحة المدير</button></div></div>
+ <div id="proofReviewContent"><div class="empty">اختر إثباتاً من قائمة المراجعة.</div></div>
+</section>
 </main><div class="foot hidden" id="siteFooter">VYBORA · نظام نقاط ومحافظ مستقل لكل مستخدم</div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
@@ -528,7 +532,7 @@ const SUPABASE_URL='https://hhrqfhffainiboncsekp.supabase.co';
 const SUPABASE_KEY='sb_publishable_AEq00cksyGY19Vl4E9SnIQ_tiwXiCm3';
 const db=createClient(SUPABASE_URL,SUPABASE_KEY);
 const MANAGER_WHATSAPP = '00212779264577';
-let user=null,profile=null,wallet=null,tasks=[],subs=[],posts=[],postInteractions=[],mediaPosts=[],mediaInteractions=[],mediaViews=[],mediaPostCount=0,mediaActionCount=0,mediaViewCount=0,tx=[],purchaseRequests=[],siteArticles=[];
+let user=null,profile=null,wallet=null,tasks=[],subs=[],posts=[],postInteractions=[],mediaPosts=[],mediaInteractions=[],mediaViews=[],mediaPostCount=0,mediaActionCount=0,mediaViewCount=0,tx=[],purchaseRequests=[],siteArticles=[],activeProofReviewId=null,adminPeople=[];
 const $=id=>document.getElementById(id);
 function isAdmin(){return String(profile?.role||'').trim().toLowerCase()==='admin';}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -614,11 +618,7 @@ async function signedTaskProof(path){
 }
 async function renderSubs(){
  const mine=isAdmin()?subs.filter(s=>s.status==='pending'&&Date.now()-new Date(s.created_at).getTime()>=300000):[];
- const cards=await Promise.all(mine.map(async s=>{
-  const t=tasks.find(x=>x.id===s.task_id),proof=await signedTaskProof(s.proof_url);
-  return `<article class="item"><h3>${esc(t?.title||'مهمة')}</h3><div class="muted">إثبات أُرسل: ${date(s.created_at)} · المكافأة أضيفت فور الإرسال</div>${proof?`<a href="${esc(proof)}" target="_blank" rel="noopener"><img src="${esc(proof)}" alt="Screenshot الإثبات" style="display:block;max-width:100%;max-height:420px;object-fit:contain;border-radius:12px;margin:12px 0">فتح Screenshot بالحجم الكامل ↗</a>`:''}<div class="actions"><button class="good" onclick="window.review('${s.id}',true)">تأكيد الإثبات وترك النقاط</button><button class="danger" onclick="window.review('${s.id}',false)">رفض الإثبات وخصم النقاط</button></div></article>`;
- }));
- $('submissionlist').innerHTML=cards.join('')||'<div class="empty">لا توجد إثباتات جاهزة للمراجعة بعد مرور خمس دقائق.</div>';
+ $('submissionlist').innerHTML=mine.map(s=>{const t=tasks.find(x=>x.id===s.task_id);return '<article class="item"><h3>'+esc(t?.title||'مهمة')+'</h3><div class="muted">إثبات أُرسل: '+date(s.created_at)+' · المكافأة أضيفت فور الإرسال</div><button type="button" onclick="window.openProofReview(\\''+s.id+'\\')">فتح صفحة المراجعة المستقلة</button></article>'}).join()||'<div class="empty">لا توجد إثباتات جاهزة للمراجعة بعد مرور خمس دقائق.</div>';
 }
 function renderCompleted(){
  const done=subs.filter(s=>s.worker_id===user.id);
@@ -715,15 +715,9 @@ function renderMyPosts(){const mine=posts.filter(p=>p.author_id===user.id);const
 async function refreshCommunityPosts(){const [{data,error},interactionResult]=await Promise.all([db.from('posts').select('*').order('created_at',{ascending:false}).limit(500),db.from('post_interactions').select('*').order('created_at',{ascending:false}).limit(3000)]);if(error||interactionResult.error){const problem=error||interactionResult.error;const msg='<div class="empty">تعذر تحميل المنشورات أو التفاعلات: '+esc(problem.message||problem)+'</div>';for(const id of ['postlist','myPostsList','myPostsPageList','otherPostsList'])$(id).innerHTML=msg;return;}posts=data||[];postInteractions=interactionResult.data||[];renderPosts();renderMyPosts();renderOtherPosts();refreshIcons();}
 function renderOtherPosts(){const others=posts.filter(p=>p.author_id!==user.id);$('otherPostsList').innerHTML=others.length?others.map(p=>`<article class="item"><div class="post-meta-row"><span class="pill">${esc(p.category||'عام')}</span><span class="muted">${date(p.created_at)}</span></div>${p.title?`<h3>${esc(p.title)}</h3>`:''}${previewMarkup(p)}${p.content?`<p style="white-space:pre-wrap">${esc(p.content)}</p>`:''}${postLink(p)?`<div class="post-card-actions"><a class="open-native" href="${esc(postLink(p))}" target="_blank" rel="noopener noreferrer">فتح المنشور على المنصة الأصلية ↗</a></div>`:''}<div class="muted">منشور عضو في VYBORA</div><div class="post-interaction-stats"><span>❤️ ${postInteractions.filter(x=>x.post_id===p.id&&x.action_type==='like').length} إعجاب</span><span>💬 ${postInteractions.filter(x=>x.post_id===p.id&&x.action_type==='comment').length} تعليق</span></div><p class="muted">للتفاعل مع المحتوى الخارجي، استخدم المهام المتاحة. لا تُمنح نقاط لمجرد فتح الرابط أو الرجوع منه.</p></article>`).join(''):'<div class="empty">لا توجد منشورات أخرى بعد.</div>';hydratePostPreviews($('otherPostsList'));}
 async function renderAdminProofs(pending,people){
- const now=Date.now();
- const ready=pending.filter(s=>now-new Date(s.created_at).getTime()>=300000);
- const waiting=pending.filter(s=>now-new Date(s.created_at).getTime()<300000);
- const cards=await Promise.all(ready.map(async s=>{
-  const task=tasks.find(x=>x.id===s.task_id),person=people.find(x=>x.id===s.worker_id);
-  const proof=await signedTaskProof(s.proof_url);
-  return '<article class="item"><b>'+esc(task?.title||'مهمة')+'</b><div class="muted">المستخدم: '+esc(person?.display_name||'عضو')+' · '+date(s.created_at)+' · المكافأة '+money(task?.points_per_completion||0)+' نقطة أضيفت فوراً</div>'+(proof?'<a target="_blank" rel="noopener" href="'+esc(proof)+'"><img src="'+esc(proof)+'" alt="Screenshot الإثبات" style="display:block;max-width:100%;max-height:420px;object-fit:contain;border-radius:12px;margin:12px 0">فتح Screenshot بالحجم الكامل ↗</a>':'<p>تعذر إنشاء رابط الصورة.</p>')+'<div class="actions"><button class="good" onclick="window.review(\''+s.id+'\',true)">تأكيد الإثبات وترك النقاط</button><button class="danger" onclick="window.review(\''+s.id+'\',false)">رفض وخصم النقاط</button></div></article>';
- }));
- $('adminsubs').innerHTML=cards.join('')+(waiting.length?'<div class="notice">'+waiting.length+' إثباتات ستصبح متاحة للمراجعة بعد اكتمال خمس دقائق من إرسالها.</div>':'')||'<div class="empty">لا توجد إثباتات معلّقة.</div>';
+ const now=Date.now(),ready=pending.filter(s=>now-new Date(s.created_at).getTime()>=300000),waiting=pending.filter(s=>now-new Date(s.created_at).getTime()<300000);
+ const cards=ready.map(s=>{const task=tasks.find(x=>x.id===s.task_id),person=people.find(x=>x.id===s.worker_id);return '<article class="item"><b>'+esc(task?.title||'مهمة')+'</b><div class="muted">المستخدم: '+esc(person?.display_name||'عضو')+' · '+date(s.created_at)+' · '+money(task?.points_per_completion||0)+' نقطة أضيفت فوراً</div><div class="actions"><button type="button" onclick="window.openProofReview(\\''+s.id+'\\')">فتح صفحة المراجعة المستقلة</button></div></article>';});
+ $('adminsubs').innerHTML=cards.join()+(waiting.length?'<div class="notice">'+waiting.length+' إثباتات بانتظار اكتمال خمس دقائق قبل فتح المراجعة.</div>':'')||'<div class="empty">لا توجد إثباتات معلّقة.</div>';
  if(waiting.length){const delay=Math.max(1000,300000-(now-Math.min(...waiting.map(s=>new Date(s.created_at).getTime())))+500);setTimeout(()=>{if(user&&isAdmin())load().catch(()=>{})},delay);}
 }
 function renderAdminReports(rows){
@@ -787,7 +781,7 @@ async function loadAdmin(){ if(!isAdmin()){ $('admin').classList.add('hidden'); 
   db.from('user_reports').select('*').order('created_at',{ascending:false}).limit(500)
  ])).map(r=>r.status==='fulfilled'?r.value:{data:[],count:0,error:r.reason});
  if(profiles.error)throw profiles.error;
- const people=profiles.data||[], ws=wallets.data||[], ledger=transactions.data||[];if(user&&isAdmin()&&!people.some(x=>x.id===user.id))people.unshift(profile);mediaPostCount=mpc.count||0;mediaActionCount=mic.count||0;mediaViewCount=mvc.count||0;
+ const people=profiles.data||[], ws=wallets.data||[], ledger=transactions.data||[];adminPeople=people;if(user&&isAdmin()&&!people.some(x=>x.id===user.id))people.unshift(profile);mediaPostCount=mpc.count||0;mediaActionCount=mic.count||0;mediaViewCount=mvc.count||0;
  $('susers').textContent=u.count??0;$('stasks').textContent=t.count??0;$('ssubs').textContent=s.count??0;$('sposts').textContent=p.count??0;$('smediaPosts').textContent=mediaPostCount;$('smediaActions').textContent=mediaActionCount;$('smediaViews').textContent=mediaViewCount;
  $('sapproved').textContent=subs.filter(x=>x.status==='approved').length;
  $('srejected').textContent=subs.filter(x=>x.status==='rejected').length;
@@ -870,13 +864,26 @@ window.submitTask=async id=>{
   }
  };
 };
+window.openProofReview=async(id)=>{
+ if(!isAdmin())return;
+ const item=subs.find(x=>x.id===id&&x.status==='pending');
+ if(!item){note('dashmsg','هذا الإثبات لم يعد معلّقاً. حدّث البيانات.','error');return;}
+ activeProofReviewId=id;showPage('proofreview');await renderProofReviewPage();
+};
+async function renderProofReviewPage(){
+ const s=subs.find(x=>x.id===activeProofReviewId&&x.status==='pending');
+ if(!s){$('proofReviewContent').innerHTML='<div class="empty">الإثبات غير موجود أو تمت مراجعته بالفعل.</div>';return;}
+ const task=tasks.find(x=>x.id===s.task_id),person=adminPeople.find(x=>x.id===s.worker_id),proof=await signedTaskProof(s.proof_url);
+ $('proofReviewContent').innerHTML='<article class="item"><h3>'+esc(task?.title||'مهمة')+'</h3><div class="grid"><div class="stat">المستخدم<b style="font-size:17px">'+esc(person?.display_name||'عضو')+'</b></div><div class="stat">المكافأة<b>'+money(task?.points_per_completion||0)+' نقطة</b></div><div class="stat">تاريخ الإرسال<b style="font-size:15px">'+date(s.created_at)+'</b></div><div class="stat">الحالة<b style="font-size:17px">بانتظار المراجعة</b></div></div><p class="muted">'+esc(s.proof_text||'Screenshot مرفق')+'</p>'+(proof?'<a href="'+esc(proof)+'" target="_blank" rel="noopener"><img src="'+esc(proof)+'" alt="إثبات المهمة" style="display:block;width:100%;max-height:65vh;object-fit:contain;border-radius:14px;margin:14px auto">فتح الصورة بالحجم الكامل ↗</a>':'<div class="notice error">تعذر تحميل صورة الإثبات.</div>')+'<div class="actions"><button class="good" onclick="window.review(\''+s.id+'\',true)">موافقة وإبقاء النقاط</button><button class="danger" onclick="window.review(\''+s.id+'\',false)">رفض وخصم النقاط</button></div><p class="muted">النقاط أضيفت للمستخدم عند إرسال الإثبات. الموافقة لا تضيف نقاطاً أخرى، والرفض يخصم المكافأة المسجلة فقط.</p></article>';
+ refreshIcons();
+}
 window.review=async(id,approve)=>{
  if(!isAdmin())return;
  const n=prompt(approve?'ملاحظة (اختياري):':'سبب رفض الإثبات (اختياري):')||'';
  try{
   await rpc('review_submission',{p_submission_id:id,p_approve:approve,p_review_note:n});
   note('dashmsg',approve?'تم تأكيد الإثبات. بقيت النقاط في رصيد المستخدم.':'تم رفض الإثبات وخصم مكافأة هذه المهمة من رصيد المستخدم.','success');
-  await load();
+  await load();activeProofReviewId=null;showPage('admin');
  }catch(e){note('dashmsg',e.message,'error')}
 };
 window.cancelTask=async id=>{if(!confirm('إلغاء المهمة؟ سيتم إرجاع النقاط الخاصة بالإنجازات غير المعتمدة.'))return;try{const n=await rpc('cancel_task',{p_task_id:id});note('adminmsg',`تم إلغاء المهمة وإرجاع ${n} نقطة.`,'success');await load()}catch(e){note('adminmsg',e.message,'error')}};
@@ -958,10 +965,10 @@ $('adjustPointsBtn').onclick=async()=>{const b=$('adjustPointsBtn');b.disabled=t
  note('adminmsg',mode==='subtract'?'تم خصم النقاط وتسجيل العملية.':'تمت إضافة النقاط وتسجيل العملية.','success');
  $('adjustAmount').value='';$('adjustDescription').value='';await load();
 }catch(e){note('adminmsg',e.message,'error')}finally{b.disabled=false;refreshIcons()}};
-const pageNames={menu:'القائمة الرئيسية',home:'الرئيسية ولوحة التحكم',tasks:'المهام المتاحة',newtask:'نشر طلب تفاعل',publish:'أضف محتواك',submissions:'طلبات التحقق',completed:'مهامي المكتملة',posts:'المنشورات',myposts:'منشوراتي',otherposts:'منشورات الآخرين',wallet:'المحفظة وسجل العمليات',settings:'إعدادات الحساب',dailyreward:'الهدية اليومية',contact:'تواصل معنا',admin:'لوحة المدير والإحصائيات'};
+const pageNames={proofreview:'مراجعة المكافأة الفورية',menu:'القائمة الرئيسية',home:'الرئيسية ولوحة التحكم',tasks:'المهام المتاحة',newtask:'نشر طلب تفاعل',publish:'أضف محتواك',submissions:'طلبات التحقق',completed:'مهامي المكتملة',posts:'المنشورات',myposts:'منشوراتي',otherposts:'منشورات الآخرين',wallet:'المحفظة وسجل العمليات',settings:'إعدادات الحساب',dailyreward:'الهدية اليومية',contact:'تواصل معنا',admin:'لوحة المدير والإحصائيات'};
 let pageTrail=['home'];
 function showPage(page,updateUrl=true){
- if(page==='admin'&&!isAdmin())page='home'; if(page==='purchase')page='home'; if(!pageNames[page])page='home'; if(page==='menu')page='home';
+ if((page==='admin'||page==='proofreview')&&!isAdmin())page='home'; if(page==='proofreview'&&!activeProofReviewId)page='admin'; if(page==='purchase')page='home'; if(!pageNames[page])page='home'; if(page==='menu')page='home';
  const home=page==='home';
  document.querySelectorAll('.tabpane').forEach(x=>x.classList.toggle('hidden',x.id!==page));
  const stats=Array.from($('app').children).find(x=>x.classList.contains('grid')),dashboard=Array.from($('app').children).find(x=>x.classList.contains('panel'));
