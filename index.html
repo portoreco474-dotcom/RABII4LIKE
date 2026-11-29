@@ -622,7 +622,7 @@ async function loadAdmin(){ if(!isAdmin()){ $('admin').classList.add('hidden'); 
   db.from('media_post_interactions').select('id',{count:'exact',head:true}),
   db.from('media_post_views').select('post_id',{count:'exact',head:true})
  ]);
- if(profiles.error)throw profiles.error;if(wallets.error)throw wallets.error;
+ if(profiles.error)throw profiles.error;
  const people=profiles.data||[], ws=wallets.data||[], ledger=transactions.data||[];if(user&&isAdmin()&&!people.some(x=>x.id===user.id))people.unshift(profile);mediaPostCount=mpc.count||0;mediaActionCount=mic.count||0;mediaViewCount=mvc.count||0;
  $('susers').textContent=u.count??0;$('stasks').textContent=t.count??0;$('ssubs').textContent=s.count??0;$('sposts').textContent=p.count??0;$('smediaPosts').textContent=mediaPostCount;$('smediaActions').textContent=mediaActionCount;$('smediaViews').textContent=mediaViewCount;
  $('sapproved').textContent=subs.filter(x=>x.status==='approved').length;
