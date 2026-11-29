@@ -833,9 +833,25 @@ async function loadAdmin(){ if(!isAdmin()){ $('admin').classList.add('hidden'); 
 window.setUserRole=async(id,role)=>{if(!isAdmin())return;if(!confirm(role==='admin'?'منح هذا الحساب صلاحية المدير؟':'إزالة صلاحية المدير من هذا الحساب؟'))return;try{await rpc('admin_set_user_role',{p_user_id:id,p_role:role});note('adminmsg','تم تحديث صلاحية الحساب بنجاح.','success');await load()}catch(e){note('adminmsg',e.message,'error')}};
 window.submitTask=async id=>{
  const task=tasks.find(t=>t.id===id);if(!task)return;
- const picker=document.createElement('input');picker.type='file';picker.accept='image/jpeg,image/png,image/webp,image/gif';picker.style.display='none';document.body.appendChild(picker);
- picker.onchange=async()=>{
-  const file=picker.files?.[0];picker.remove();if(!file)return;
+ const old=document.getElementById('taskProofDialog');if(old)old.remove();
+ const dialog=document.createElement('div');dialog.id='taskProofDialog';
+ dialog.style.cssText='position:fixed;inset:0;z-index:99999;background:#050914ef;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
+ dialog.innerHTML='<div style="width:min(100%,460px);background:#111a30;border:1px solid #53658b;border-radius:18px;padding:18px;color:#edf3ff;box-shadow:0 18px 55px #0009"><h3 style="margin:0 0 8px">إرسال إثبات المهمة</h3><p style="color:#aebbd4;font-size:14px;margin:0 0 12px">اختر صورة Screenshot من هاتفك، ثم اضغط على زر إرسال الإثبات.</p><input id="taskProofFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" style="display:block;width:100%;margin:12px 0;padding:10px;background:#0c1428;color:#edf3ff;border:1px solid #53658b;border-radius:10px"><div id="taskProofPreview" style="display:none;margin:10px 0;text-align:center"><img id="taskProofImage" alt="معاينة الإثبات" style="max-width:100%;max-height:230px;object-fit:contain;border-radius:10px;border:1px solid #53658b"></div><div id="taskProofStatus" style="font-size:13px;color:#aebbd4;margin:8px 0"></div><div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px"><button id="taskProofSend" type="button" disabled style="flex:1;min-width:140px">إرسال الإثبات</button><button id="taskProofCancel" type="button" style="background:#263653;color:#edf3ff;flex:1;min-width:100px">إلغاء</button></div></div>';
+ document.body.appendChild(dialog);
+ const fileInput=dialog.querySelector('#taskProofFile'),send=dialog.querySelector('#taskProofSend'),status=dialog.querySelector('#taskProofStatus'),preview=dialog.querySelector('#taskProofPreview'),img=dialog.querySelector('#taskProofImage');
+ let selected=null,previewUrl=null,busy=false;
+ const close=()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);dialog.remove();};
+ dialog.querySelector('#taskProofCancel').onclick=close;
+ fileInput.onchange=()=>{
+  selected=fileInput.files?.[0]||null;send.disabled=!selected;
+  if(previewUrl)URL.revokeObjectURL(previewUrl);
+  if(selected){previewUrl=URL.createObjectURL(selected);img.src=previewUrl;preview.style.display='block';status.textContent='تم اختيار الصورة. اضغط «إرسال الإثبات» لإرسالها.';}
+  else{preview.style.display='none';status.textContent='لم يتم اختيار صورة بعد.';}
+ };
+ send.onclick=async()=>{
+  if(!selected||busy)return;
+  const file=selected;busy=true;send.disabled=true;fileInput.disabled=true;dialog.querySelector('#taskProofCancel').disabled=true;
+  send.textContent='جارٍ رفع الصورة وإرسال الإثبات…';status.textContent='يرجى الانتظار وعدم إغلاق هذه النافذة.';
   try{
    const allowed=['image/jpeg','image/png','image/webp','image/gif'];
    if(!allowed.includes(file.type))throw new Error('يجب اختيار Screenshot بصيغة صورة JPG أو PNG أو WEBP أو GIF.');
@@ -844,14 +860,15 @@ window.submitTask=async id=>{
    const path=user.id+'/'+id+'/'+crypto.randomUUID()+'.'+ext;
    const {error:uploadError}=await db.storage.from('task-proofs').upload(path,file,{contentType:file.type,upsert:false});
    if(uploadError)throw uploadError;
-   try{
-    await rpc('submit_task',{p_task_id:id,p_proof_url:path,p_proof_text:'Screenshot مرفق'});
-   }catch(error){await db.storage.from('task-proofs').remove([path]);throw error;}
+   try{await rpc('submit_task',{p_task_id:id,p_proof_url:path,p_proof_text:'Screenshot مرفق'});}
+   catch(error){await db.storage.from('task-proofs').remove([path]);throw error;}
+   close();
    note('dashmsg','تم إرسال Screenshot بنجاح! أُضيفت '+money(task.points_per_completion)+' نقطة إلى رصيدك فوراً. سيظهر الإثبات للمدير بعد 5 دقائق للمراجعة.','success');
    await load();
-  }catch(e){note('dashmsg',e.message,'error')}
+  }catch(e){
+   busy=false;send.disabled=!selected;fileInput.disabled=false;dialog.querySelector('#taskProofCancel').disabled=false;send.textContent='إرسال الإثبات';status.textContent='تعذر الإرسال: '+(e.message||'حدث خطأ غير معروف');
+  }
  };
- picker.click();
 };
 window.review=async(id,approve)=>{
  if(!isAdmin())return;
