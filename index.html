@@ -427,6 +427,7 @@ input:focus,textarea:focus,select:focus{border-color:#f4cf69;box-shadow:0 0 0 3p
   <button class="section-card" data-tab="dailyreward"><i data-lucide="gift"></i><span>الهدية الأسبوعية</span><small>احصل على نقاطك الأسبوعية</small></button>
   <button class="section-card" data-tab="wallet"><i data-lucide="wallet"></i><span>المحفظة</span><small>الرصيد وسجل العمليات</small></button>
   <button class="section-card" data-tab="settings"><i data-lucide="settings"></i><span>الإعدادات</span><small>إعدادات الحساب والخروج</small></button>
+  <button class="section-card" data-tab="mission"><i data-lucide="heart-handshake"></i><span>دور المنصة</span><small>رؤيتنا وهدفنا في بناء مجتمع تفاعلي صادق</small></button>
   <button class="section-card" data-tab="contact"><i data-lucide="headset"></i><span>تواصل معنا</span><small>واتساب المدير والإبلاغ عن مشكلة</small></button>
  </div>
 </section>
@@ -466,6 +467,18 @@ input:focus,textarea:focus,select:focus{border-color:#f4cf69;box-shadow:0 0 0 3p
 </section>
 <div id="walletCompat" class="hidden" aria-hidden="true"><strong id="settingsBalance">0</strong><div id="transactions"></div></div>
 <section id="settings" class="panel tabpane hidden"><h2><i data-lucide="settings"></i> إعدادات الحساب</h2><div><label>اسم العرض الذي سيظهر بجانب تعليقاتك</label><input id="displayName" maxlength="40" placeholder="اكتب اسمك داخل المجتمع"></div><div><label>الدولة (مطلوبة للمهام المحددة بدول)</label><select id="country"><option value="">اختر دولتك</option><option value="Morocco">المغرب</option><option value="Algeria">الجزائر</option><option value="Tunisia">تونس</option><option value="Egypt">مصر</option><option value="Saudi Arabia">السعودية</option><option value="United Arab Emirates">الإمارات</option><option value="Kuwait">الكويت</option><option value="Qatar">قطر</option><option value="Jordan">الأردن</option><option value="France">فرنسا</option><option value="Spain">إسبانيا</option><option value="United Kingdom">المملكة المتحدة</option><option value="United States">الولايات المتحدة</option><option value="Other">دولة أخرى</option></select></div><div><label>اللغة</label><select id="language"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select></div><div class="actions"><button id="saveSettings"><i data-lucide="save"></i> حفظ الإعدادات</button><button id="logout" class="danger" type="button"><i data-lucide="log-out"></i> تسجيل الخروج</button></div><div id="settingsmsg"></div></section>
+<section id="mission" class="panel tabpane hidden">
+ <h2><i data-lucide="heart-handshake"></i> دور المنصة</h2>
+ <article class="item" style="padding:22px;line-height:2">
+  <h3 style="margin-top:0">🌟 من نحن؟ وما هدفنا؟</h3>
+  <p>نحن أشخاص عاديون، ننشر محتوىنا على مختلف المنصات ونعمل عليها مثل غيرنا من صُنّاع المحتوى.</p>
+  <p>لكن، ونظراً إلى قلة المواقع التي تقدم خدمات صادقة وموثوقة، قررنا أن نبذل جهدنا لإنشاء منصة سهلة الاستخدام، جاهزة، صادقة وآمنة في الوقت نفسه.</p>
+  <p>🎯 هدفنا هو توفير مساحة تساعد المستخدمين على التفاعل الحقيقي، والوصول إلى جمهور أكبر وأكثر صدقاً، من خلال التعاون والعمل الجاد والاحترام المتبادل.</p>
+  <p>🤝 نؤمن بأن النجاح لا يأتي من التفاعل الوهمي أو الأساليب التي قد تضر بالحسابات، بل من تفاعل حقيقي وطريقة واضحة وسلسة تراعي سلامة الحسابات وتقلل مخاطر الضرر أو الحظر قدر الإمكان.</p>
+  <p>💙 نطمح إلى بناء مجتمع يعمل أعضاؤه بصدق، ويدعم بعضهم بعضاً، ويساعد كل شخص على تطوير حضوره الرقمي بطريقة مسؤولة وآمنة.</p>
+  <p style="margin-bottom:0;font-weight:800;color:#d8bd78">✨ RABII4LIKE — تفاعل حقيقي، تعاون صادق، ونمو بثقة.</p>
+ </article>
+</section>
 <section id="contact" class="panel tabpane hidden">
  <h2><i data-lucide="headset"></i> تواصل معنا</h2>
  <p class="muted">اختر الطريقة المناسبة للتواصل مع إدارة VYBORA.</p>
@@ -978,7 +991,7 @@ $('adjustPointsBtn').onclick=async()=>{const b=$('adjustPointsBtn');b.disabled=t
  note('adminmsg',mode==='subtract'?'تم خصم النقاط وتسجيل العملية.':'تمت إضافة النقاط وتسجيل العملية.','success');
  $('adjustAmount').value='';$('adjustDescription').value='';await load();
 }catch(e){note('adminmsg',e.message,'error')}finally{b.disabled=false;refreshIcons()}};
-const pageNames={proofreview:'مراجعة المكافأة الفورية',menu:'القائمة الرئيسية',home:'الرئيسية ولوحة التحكم',tasks:'المهام المتاحة',newtask:'نشر طلب تفاعل',publish:'أضف محتواك',submissions:'طلبات التحقق',completed:'مهامي المكتملة',posts:'المنشورات',myposts:'منشوراتي',otherposts:'منشورات الآخرين',wallet:'المحفظة وسجل العمليات',settings:'إعدادات الحساب',dailyreward:'الهدية الأسبوعية',contact:'تواصل معنا',admin:'لوحة المدير والإحصائيات'};
+const pageNames={proofreview:'مراجعة المكافأة الفورية',menu:'القائمة الرئيسية',home:'الرئيسية ولوحة التحكم',tasks:'المهام المتاحة',newtask:'نشر طلب تفاعل',publish:'أضف محتواك',submissions:'طلبات التحقق',completed:'مهامي المكتملة',posts:'المنشورات',myposts:'منشوراتي',otherposts:'منشورات الآخرين',wallet:'المحفظة وسجل العمليات',settings:'إعدادات الحساب',dailyreward:'الهدية الأسبوعية',contact:'تواصل معنا',mission:'دور المنصة',admin:'لوحة المدير والإحصائيات'};
 let pageTrail=['home'];
 function showPage(page,updateUrl=true){
  if((page==='admin'||page==='proofreview')&&!isAdmin())page='home'; if(page==='proofreview'&&!activeProofReviewId)page='admin'; if(page==='purchase')page='home'; if(!pageNames[page])page='home'; if(page==='menu')page='home';
