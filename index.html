@@ -373,7 +373,7 @@ button.good{background:linear-gradient(120deg,#176e62,#174b65);color:#e3fff7}
 button.danger{background:linear-gradient(120deg,#6b294f,#41213f);color:#ffe8f1}
 input,textarea,select{background:#090d1d;border-color:#624583;color:#fff}
 input:focus,textarea:focus,select:focus{border-color:#f4cf69;box-shadow:0 0 0 3px #f4cf6922,0 0 18px #9d62e833}
-.pill{background:#2a1c46;border-color:#8a61b5;color:#f2dfb2}
+.warning-heading{display:flex;align-items:flex-start;gap:14px;padding:16px;border:1px solid #8c6b38;border-radius:16px;background:linear-gradient(120deg,#33251a,#171a32);margin-bottom:18px}.warning-heading h2{margin:0 0 6px;color:#ffd166}.warning-symbol{font-size:30px}.warning-links{display:grid;gap:11px}.warning-link{width:100%;display:flex;align-items:center;gap:13px;text-align:right;padding:16px;border:1px solid #39415f;background:linear-gradient(110deg,#171d37,#211a38);color:#f4f1ff;border-radius:14px}.warning-link:hover{border-color:#d5ad58;transform:translateY(-1px)}.warning-link>span:nth-child(2){flex:1}.warning-link b{display:block;font-size:16px}.warning-link small{display:block;color:#b9bfd4;margin-top:4px;font-weight:500}.warning-icon{font-size:23px}.warning-arrow{font-size:28px;color:#ffd166}.warning-detail h2{color:#e8c16a}.warning-detail h3{color:#c5a4ff;margin-top:22px}.warning-detail li{margin:10px 0;line-height:1.8}.warning-detail p{line-height:1.9}@media(max-width:620px){.warning-link{padding:13px}.warning-link b{font-size:14px}.warning-link small{font-size:11px}}\n.pill{background:#2a1c46;border-color:#8a61b5;color:#f2dfb2}
 .notice{background:#171b3b;border-color:#7650ad;color:#e9dcff}
 @media(max-width:900px){.section-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){.section-menu{padding:15px 12px;border-radius:18px}.section-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.section-card{min-height:118px!important;padding:13px 8px!important}.section-card span{font-size:14px}.section-card small{font-size:11px}}
@@ -427,6 +427,7 @@ input:focus,textarea:focus,select:focus{border-color:#f4cf69;box-shadow:0 0 0 3p
   <button class="section-card" data-tab="dailyreward"><i data-lucide="gift"></i><span>الهدية الأسبوعية</span><small>احصل على نقاطك الأسبوعية</small></button>
   <button class="section-card" data-tab="wallet"><i data-lucide="wallet"></i><span>المحفظة</span><small>الرصيد وسجل العمليات</small></button>
   <button class="section-card" data-tab="settings"><i data-lucide="settings"></i><span>الإعدادات</span><small>إعدادات الحساب والخروج</small></button>
+  <button class="section-card" data-tab="important"><i data-lucide="alert-triangle"></i><span>تنبيه مهم جداً</span><small>القوانين والعقوبات والإثباتات والاعتراضات</small></button>
   <button class="section-card" data-tab="mission"><i data-lucide="heart-handshake"></i><span>دور المنصة</span><small>رؤيتنا وهدفنا في بناء مجتمع تفاعلي صادق</small></button>
   <button class="section-card" data-tab="contact"><i data-lucide="headset"></i><span>تواصل معنا</span><small>واتساب المدير والإبلاغ عن مشكلة</small></button>
  </div>
@@ -436,6 +437,49 @@ input:focus,textarea:focus,select:focus{border-color:#f4cf69;box-shadow:0 0 0 3p
 <button class="active" data-tab="home"><i data-lucide="home"></i> الرئيسية</button>
 <button class="active" data-tab="tasks"><i data-lucide="list-checks"></i> المهام</button><button data-tab="newtask"><i data-lucide="plus-circle"></i> نشر مهمة</button><button data-tab="submissions"><i data-lucide="clipboard-check"></i> طلبات التحقق</button><button data-tab="completed"><i data-lucide="check-check"></i> مهامي المكتملة</button><button data-tab="publish"><i data-lucide="file-plus-2"></i> أضف محتواك</button><button data-tab="posts"><i data-lucide="messages-square"></i> المنشورات</button><button data-tab="wallet"><i data-lucide="wallet"></i> المحفظة</button><button data-tab="settings"><i data-lucide="settings"></i> الإعدادات</button><button data-tab="admin" id="admintab" class="hidden"><i data-lucide="crown"></i> المدير والإحصائيات</button>
 </nav>
+
+<section id="important" class="panel tabpane hidden">
+ <div class="warning-heading"><span class="warning-symbol">⚠️</span><div><h2>تنبيه مهم جداً</h2><p class="muted">اقرأ القواعد التالية قبل تنفيذ المهام أو نشر المحتوى. هدفنا حماية المستخدمين وضمان نزاهة المنصة.</p></div></div>
+ <div class="warning-links">
+  <button class="warning-link" type="button" data-warning-page="anti-fraud"><span class="warning-icon">🛡️</span><span><b>منع التلاعب والغش</b><small>قواعد الاستخدام والسلوك المسموح</small></span><span class="warning-arrow">‹</span></button>
+  <button class="warning-link" type="button" data-warning-page="penalties"><span class="warning-icon">⚖️</span><span><b>سياسات العقوبات</b><small>المخالفات والإجراءات المتدرجة</small></span><span class="warning-arrow">‹</span></button>
+  <button class="warning-link" type="button" data-warning-page="proof-rules"><span class="warning-icon">⏱️</span><span><b>مراجعة الإثباتات (30 دقيقة)</b><small>شروط الإثبات والمدة المستهدفة للمراجعة</small></span><span class="warning-arrow">‹</span></button>
+  <button class="warning-link" type="button" data-warning-page="appeals"><span class="warning-icon">✉️</span><span><b>طريقة الاعتراض على القرار</b><small>كيف تطلب مراجعة قرار يخص حسابك</small></span><span class="warning-arrow">‹</span></button>
+ </div>
+ <div class="notice" style="margin-top:16px">باستخدامك المنصة، فإنك توافق على الالتزام بهذه القواعد وبشروط المنصات الخارجية التي تستخدمها.</div>
+</section>
+<section id="anti-fraud" class="panel tabpane hidden warning-detail">
+ <h2>🛡️ منع التلاعب والغش</h2>
+ <p>نريد مجتمعاً قائماً على المشاركة الحقيقية والاحترام. لذلك يمنع القيام بأي من الممارسات التالية:</p>
+ <ul><li>استخدام الروبوتات أو البرامج أو السكربتات أو الخدمات الآلية لزيادة التفاعلات أو تنفيذ المهام.</li><li>إنشاء حسابات متعددة أو استخدام حسابات الآخرين للتحايل على حدود المكافآت أو العقوبات.</li><li>إرسال إثباتات مزيفة أو معدلة أو قديمة، أو إثبات لا يخص المهمة المطلوبة.</li><li>ادعاء تنفيذ إعجاب أو تعليق أو متابعة أو مشاهدة لم يتم تنفيذها فعلياً.</li><li>تكرار تنفيذ المهمة نفسها للحصول على النقاط أكثر من مرة، أو استغلال خلل تقني أو ثغرة.</li><li>حذف التفاعل أو التراجع عنه مباشرة بعد احتساب المكافأة بقصد التحايل.</li><li>مضايقة المستخدمين أو نشر روابط ضارة أو محتوى مخالف للقانون أو لسياسات المنصات.</li></ul>
+ <h3>السلوك الصحيح</h3><p>نفّذ المطلوب بنفسك وبصدق، وقدّم إثباتاً واضحاً وحديثاً عند طلبه، واحترم خصوصية الآخرين. يجب أن تتم جميع الأنشطة بما يتوافق مع شروط وسياسات المنصة الخارجية المعنية.</p>
+ <button class="secondary" type="button" data-warning-back>← العودة إلى التنبيه الرئيسي</button>
+</section>
+<section id="penalties" class="panel tabpane hidden warning-detail">
+ <h2>⚖️ سياسات العقوبات</h2>
+ <p>تُحدد الإجراءات بحسب نوع المخالفة وتكرارها والأدلة المتاحة، مع مراعاة حق المستخدم في توضيح موقفه.</p>
+ <ol><li><b>تنبيه:</b> للمخالفة البسيطة أو غير المقصودة، مع توضيح القاعدة الواجب اتباعها.</li><li><b>رفض الإثبات أو المهمة:</b> عند عدم استيفاء الشروط أو تعذر التحقق من التنفيذ.</li><li><b>إيقاف مؤقت لبعض الميزات أو المهام:</b> عند تكرار المخالفة أو وجود مؤشرات جدية على التحايل.</li><li><b>تعليق الحساب للمراجعة:</b> عند الاشتباه في غش منظم أو إساءة استخدام متكررة.</li><li><b>إغلاق الحساب:</b> في حالات الغش الجسيم أو الاحتيال المثبت أو الإضرار المتعمد بالمنصة والمستخدمين.</li></ol>
+ <p>يجوز إلغاء النقاط التي ثبت اكتسابها بالغش فقط، بعد مراجعة السجلات والأدلة. لا تُفرض عقوبة نهائية لمجرد بلاغ غير مثبت، ويُبلّغ المستخدم بسبب الإجراء متى أمكن ذلك.</p>
+ <p class="muted">تختلف شدة الإجراء حسب الحالة، ولا تعني هذه المراحل أن كل مخالفة تؤدي تلقائياً إلى جميع العقوبات.</p>
+ <button class="secondary" type="button" data-warning-back>← العودة إلى التنبيه الرئيسي</button>
+</section>
+<section id="proof-rules" class="panel tabpane hidden warning-detail">
+ <h2>⏱️ مراجعة الإثباتات (30 دقيقة)</h2>
+ <p>المدة المستهدفة لمراجعة الإثبات هي <b>30 دقيقة</b> من وقت وصوله، وقد تزيد عند ضغط الطلبات أو الحاجة إلى تحقق إضافي.</p>
+ <h3>شروط الإثبات المقبول</h3>
+ <ul><li>أن يكون الإثبات واضحاً ويُظهر تنفيذ الإجراء المطلوب تحديداً.</li><li>أن يرتبط بالمهمة والحساب والرابط الصحيحين.</li><li>أن يكون حديثاً وغير معدل بطريقة تغيّر معناه أو يخفي معلومات أساسية.</li><li>أن تظهر فيه التفاصيل اللازمة للتحقق، مع تجنب كشف كلمات المرور أو البيانات الخاصة.</li><li>عدم إرسال الصورة نفسها لأكثر من مهمة مختلفة أو إعادة استخدام إثبات قديم.</li></ul>
+ <h3>مراحل المراجعة</h3><ol><li>استلام الإثبات وتسجيل وقت إرساله.</li><li>فحص وضوح الصورة أو البيانات ومطابقتها للمهمة.</li><li>اعتماد الإثبات أو رفضه مع توضيح السبب عند الإمكان.</li><li>تحديث حالة الطلب ورصيد النقاط وفق نتيجة المراجعة.</li></ol>
+ <div class="notice">مرور 30 دقيقة لا يعني الموافقة التلقائية ولا إضافة النقاط تلقائياً. إذا تأخرت المراجعة، تابع حالة الطلب أو تواصل مع الدعم.</div>
+ <button class="secondary" type="button" data-warning-back>← العودة إلى التنبيه الرئيسي</button>
+</section>
+<section id="appeals" class="panel tabpane hidden warning-detail">
+ <h2>✉️ طريقة الاعتراض على القرار</h2>
+ <p>إذا رُفض إثباتك أو اتُّخذ إجراء على حسابك وتعتقد أن القرار غير صحيح، يمكنك طلب مراجعته باتباع الخطوات التالية:</p>
+ <ol><li>افتح صفحة <b>طلبات التحقق</b> أو صفحة المهمة المعنية، وحدد الطلب أو القرار الذي تريد الاعتراض عليه.</li><li>جهّز رقم الطلب أو رابط المهمة، واشرح باختصار سبب اعتقادك أن القرار يحتاج إلى مراجعة.</li><li>أرفق إثباتاً واضحاً إضافياً إن كان متاحاً، ولا ترسل كلمات المرور أو رموز التحقق أو بيانات الدفع السرية.</li><li>أرسل الاعتراض عبر قسم <b>تواصل معنا</b> مع كتابة عنوان «اعتراض على قرار».</li><li>احتفظ برقم الطلب وتابع رد فريق المراجعة. قد يُطلب منك توضيح إضافي.</li></ol>
+ <h3>ضوابط الاعتراض</h3><ul><li>قدّم اعتراضاً واحداً واضحاً لكل قرار، ولا تكرر الرسائل بهدف تسريع الرد.</li><li>يجب أن يكون الاعتراض محترماً ومبنياً على معلومات صحيحة.</li><li>تُراجع الحالة من جديد، وقد يبقى القرار كما هو أو يُعدّل إذا ظهرت معلومات جديدة.</li><li>تقديم الاعتراض لا يضمن قبول الطلب ولا يوقف تلقائياً أي إجراء مؤقت لحماية المنصة.</li></ul>
+ <button class="secondary" type="button" data-warning-back>← العودة إلى التنبيه الرئيسي</button>
+</section>
+
 <section id="dailyreward" class="panel tabpane hidden"><h2><i data-lucide="gift"></i> الهدية الأسبوعية</h2><p class="muted">احصل على مكافأتك الأسبوعية وأضف النقاط مباشرة إلى محفظتك. يمكنك المطالبة بها مرة واحدة كل 7 أيام.</p><div class="stat" style="margin:18px 0"><span class="stat-icon"><i data-lucide="coins"></i></span><span class="muted">المكافأة الأسبوعية للمستخدم</span><b>500 نقطة</b></div><button id="dailyClaimButton" class="good" type="button"><i data-lucide="gift"></i> استلام الهدية الأسبوعية</button><div id="dailyRewardMsg" style="margin-top:12px"></div></section>
 <section id="tasks" class="panel tabpane"><h2><i data-lucide="list-checks"></i> المنشورات المتاحة للتفاعل</h2><p class="muted">شاهد الصور والفيديوهات داخل الموقع، وتفاعل مع منشورات الأعضاء الآخرين. كما تظهر هنا طلبات التفاعل على الروابط الخارجية.</p><h3><i data-lucide="images"></i> صور وفيديوهات الأعضاء للتفاعل</h3><div id="taskMediaPostList"></div><div id="taskMediaMsg"></div><hr style="margin:24px 0;border-color:var(--line)"><h3><i data-lucide="link"></i> طلبات التفاعل على الروابط</h3><div id="tasklist"></div><hr style="margin:28px 0;border-color:var(--line)"><h2><i data-lucide="folder-open"></i> منشوراتي المنشورة للآخرين</h2><p class="muted">هنا تجد روابط المنشورات التي نشرتها، وعدد التفاعلات والإثباتات التي وصلت إليها.</p><div id="myTaskList"></div></section>
 <section id="newtask" class="panel tabpane hidden"><h2><i data-lucide="plus-circle"></i> أضف محتواك – طلب تفاعل جديد</h2>
@@ -991,7 +1035,7 @@ $('adjustPointsBtn').onclick=async()=>{const b=$('adjustPointsBtn');b.disabled=t
  note('adminmsg',mode==='subtract'?'تم خصم النقاط وتسجيل العملية.':'تمت إضافة النقاط وتسجيل العملية.','success');
  $('adjustAmount').value='';$('adjustDescription').value='';await load();
 }catch(e){note('adminmsg',e.message,'error')}finally{b.disabled=false;refreshIcons()}};
-const pageNames={proofreview:'مراجعة المكافأة الفورية',menu:'القائمة الرئيسية',home:'الرئيسية ولوحة التحكم',tasks:'المهام المتاحة',newtask:'نشر طلب تفاعل',publish:'أضف محتواك',submissions:'طلبات التحقق',completed:'مهامي المكتملة',posts:'المنشورات',myposts:'منشوراتي',otherposts:'منشورات الآخرين',wallet:'المحفظة وسجل العمليات',settings:'إعدادات الحساب',dailyreward:'الهدية الأسبوعية',contact:'تواصل معنا',mission:'دور المنصة',admin:'لوحة المدير والإحصائيات'};
+const pageNames={proofreview:'مراجعة المكافأة الفورية',menu:'القائمة الرئيسية',home:'الرئيسية ولوحة التحكم',tasks:'المهام المتاحة',newtask:'نشر طلب تفاعل',publish:'أضف محتواك',submissions:'طلبات التحقق',completed:'مهامي المكتملة',posts:'المنشورات',myposts:'منشوراتي',otherposts:'منشورات الآخرين',wallet:'المحفظة وسجل العمليات',settings:'إعدادات الحساب',dailyreward:'الهدية الأسبوعية',contact:'تواصل معنا',mission:'دور المنصة',important:'تنبيه مهم جداً', 'anti-fraud':'منع التلاعب والغش',penalties:'سياسات العقوبات','proof-rules':'مراجعة الإثباتات (30 دقيقة)',appeals:'طريقة الاعتراض على القرار',admin:'لوحة المدير والإحصائيات'};
 let pageTrail=['home'];
 function showPage(page,updateUrl=true){
  if((page==='admin'||page==='proofreview')&&!isAdmin())page='home'; if(page==='proofreview'&&!activeProofReviewId)page='admin'; if(page==='purchase')page='home'; if(!pageNames[page])page='home'; if(page==='menu')page='home';
@@ -1012,6 +1056,7 @@ function showPage(page,updateUrl=true){
  refreshIcons();
 }
 $('sectionMenu').onclick=e=>{const b=e.target.closest('button[data-tab]');if(!b)return;if(b.dataset.tab==='admin'&&!isAdmin())return;showPage(b.dataset.tab)};
+document.addEventListener('click',e=>{const link=e.target.closest('[data-warning-page]');if(link){showPage(link.dataset.warningPage);return;}if(e.target.closest('[data-warning-back]'))showPage('important');});
 $('homePageBtn').textContent='⌂ الرئيسية';
 $('homePageBtn').onclick=()=>showPage('home');
 $('adminPageBtn').onclick=()=>{if(isAdmin())showPage('admin')};
