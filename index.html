@@ -960,8 +960,7 @@ $('publishContent').onclick=async()=>{const b=$('publishContent');let uploadedIm
 function applySiteLanguage(lang){
  const supported=['ar','en','fr'];if(!supported.includes(lang))lang='ar';
  const host=location.hostname;
- const cookieDomain=host.endsWith('github.io')?';domain=.github.io':'';
- document.cookie='googtrans='+(lang==='ar'?'/ar/ar':'/ar/'+lang)+';path=/;max-age='+(lang==='ar'?'0':'31536000')+cookieDomain;
+ document.cookie='googtrans='+(lang==='ar'?'/ar/ar':'/ar/'+lang)+';path=/;max-age='+(lang==='ar'?'0':'31536000')+';SameSite=Lax';
  document.documentElement.lang=lang;
  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
  if(lang==='ar'){document.cookie='googtrans=;path=/;max-age=0';}
